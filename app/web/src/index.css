@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 14 15 17;
+  --chrome: 18 19 21;
+  --surface: 23 25 28;
+  --raised: 32 34 38;
+  --hover: 36 38 43;
+  --selected: 42 45 50;
+  --ink: 232 234 237;
+  --muted: 168 172 181;
+  --line: 45 48 54;
+  --grid: 54 57 64;
+  --control: 114 120 131;
+  --scrim: 0 0 0;
+  --accent: 245 158 110;
+  --fixed: 114 168 255;
+  --one-shot: 91 213 160;
+  --recall-target: 237 145 198;
+  --patience: 155 165 180;
+  --authors: 103 216 235;
+  --trace: 204 209 217;
+  --loss: 250 173 160;
+  /* Graphs on the Overview's curve chart: never a method colour. */
+  --graph-hnsw: 181 122 232;
+  --graph-nsg: 196 160 58;
+  --graph-vamana: 224 96 92;
+  --hatch-saved: rgb(var(--accent) / 0.33);
+  --hatch-loss: rgb(var(--trace) / 0.37);
+  color-scheme: dark;
+}
+
+@layer base {
+  html { background: rgb(var(--bg)); }
+  body {
+    @apply bg-bg font-sans text-base text-ink antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection { background: rgb(var(--accent) / 0.2); color: rgb(var(--ink)); }
+  :focus-visible { outline: 2px solid rgb(var(--fixed)); outline-offset: 2px; border-radius: 8px; }
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--control)) transparent; }
+  ::-webkit-scrollbar { height: 10px; width: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgb(var(--control)); border-radius: 999px; border: 2px solid rgb(var(--bg)); }
+  code, kbd { @apply font-mono text-sm; }
+  a { text-underline-offset: 3px; }
+}
+
+@layer components {
+  .choice { @apply text-muted transition-colors hover:bg-hover hover:text-ink; }
+  .choice:is([aria-current="page"], [aria-pressed="true"], [data-state="on"]) {
+    @apply bg-selected text-ink ring-1 ring-inset ring-control;
+  }
+  .num { @apply text-right font-mono tabular-nums; }
+  .kbd {
+    @apply inline-grid h-5 min-w-5 place-items-center rounded border border-line bg-bg px-1 font-mono text-sm leading-none text-muted;
+  }
+  /* Tables of numbers: one value per column, right-aligned, aligned across rows. */
+  .data-table { @apply w-full border-collapse; }
+  .data-table th { @apply whitespace-nowrap border-b border-line bg-chrome/60 px-2.5 pb-2 pt-1 text-left text-sm font-medium text-muted; }
+  .data-table th.num { @apply text-right font-sans; }
+  .data-table td { @apply h-10 whitespace-nowrap border-b border-line/70 px-2.5 align-middle; }
+  .data-table tr:last-child td { @apply border-b-0; }
+  .data-table th:first-child, .data-table td:first-child { @apply pl-6; }
+  .data-table th:last-child, .data-table td:last-child { @apply pr-6; }
+  .data-table tbody tr:hover td { @apply bg-hover/60; }
+  /* Overview's headline: full width, one gap (--gap, set by the page from the measured column
+     contents) between every pair of neighbouring columns, 24 px at the card's edges. */
+  .headline-table th, .headline-table td { padding-left: calc(var(--gap, 20px) / 2); padding-right: calc(var(--gap, 20px) / 2); }
+  .headline-table th:first-child, .headline-table td[data-testid=headline-graph] { padding-left: 1.5rem; }
+  .headline-table td:first-child:not([data-testid=headline-graph]) { padding-left: calc(var(--gap, 20px) / 2); }
+  .headline-table th:last-child, .headline-table td:last-child { padding-right: 1.5rem; }
+  /* The last group's divider runs under every column, its Graph cell included. */
+  .headline-table tr:last-child td { border-bottom-width: 1px; }
+}
+
+/* Observable Plot: the app's type and colours on every chart. */
+.plot svg { overflow: visible; }
+.plot [aria-label="y-grid"] { stroke: rgb(var(--grid)); stroke-opacity: 1; }
+.plot [aria-label="x-axis tick label"] text, .plot [aria-label="y-axis tick label"] text { fill: rgb(var(--muted)); }
+.plot [aria-label="x-axis label"] text, .plot [aria-label="y-axis label"] text { fill: rgb(var(--muted)); }
+
+/* The embedding control keeps its place on every graph, so the bar never shifts. */
+.embedding-slot { width: 13.5rem; flex: none; }
+
+.results-body { container-type: inline-size; }
+
+.query-control {
+  @apply max-w-full rounded-lg border border-control bg-chrome px-3 py-1.5 text-ink;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .results-body *, [data-testid="page-results"] .choice { transition-duration: 0s; animation-duration: 0s; }
+}
+
+.load-measures { @apply flex min-w-0 flex-col gap-3; }
+.load-measures h3 { @apply text-base font-semibold; }
+.load-note { @apply max-w-[100ch] text-sm text-muted; }
+.load-field { @apply inline-flex items-center gap-2 text-sm text-muted; }
+.load-field select { @apply query-control font-mono; }
+.load-table { table-layout: fixed; }
+.load-table thead th, .load-table tbody th, .load-table td { @apply whitespace-normal px-3 py-2; }
+.load-table thead th:not(:first-child), .load-table td { @apply text-right; }
+.load-table tbody th { @apply bg-transparent text-ink; width: 23%; }
+.load-table td { @apply font-mono text-sm; overflow-wrap: anywhere; }
+.load-table .reason { @apply text-left font-sans text-muted; }
+.load-table .capacity-reason { @apply text-center; }
+@media (prefers-reduced-motion: reduce) {
+  .load-page * { transition-duration: 0s !important; animation-duration: 0s !important; }
+}

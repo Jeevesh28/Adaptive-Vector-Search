@@ -1,0 +1,1704 @@
+{
+ "meta": {
+  "experiment": "msmarco1m_bgebase_vamana",
+  "dataset": {
+   "name": "msmarco1m_bgebase",
+   "source": "bundle"
+  },
+  "graph": {
+   "kind": "vamana",
+   "r": 64,
+   "build_l": 100,
+   "alpha": 1.2,
+   "build_c": 750,
+   "seed": 100,
+   "build_seconds": 280.0,
+   "mean_degree": 55.09,
+   "unreachable": 0
+  },
+  "n_base": 1000000,
+  "dim": 768,
+  "k": 10,
+  "grid": [
+   16,
+   20,
+   24,
+   32,
+   40,
+   48,
+   64,
+   80,
+   96,
+   128,
+   160,
+   192,
+   256,
+   320,
+   384,
+   512,
+   640,
+   768,
+   1024
+  ],
+  "horizons": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "targets": [
+   0.9,
+   0.92,
+   0.95,
+   0.97,
+   0.98,
+   0.99
+  ],
+  "methods": [
+   "fixed_matched",
+   "budget_beam",
+   "one_shot_best",
+   "one_shot_chosen",
+   "one_shot_cap256",
+   "one_shot",
+   "one_shot_staged",
+   "recall_target",
+   "patience",
+   "fixed",
+   "oracle"
+  ],
+  "method_labels": {
+   "fixed_matched": "fixed ef matched to Budget Beam's recall on all test queries",
+   "fixed": "fixed ef at its half-A knob",
+   "budget_beam": "Budget Beam (default configuration)",
+   "one_shot": "one-shot (LAET-style)",
+   "one_shot_staged": "one-shot, staged",
+   "recall_target": "recall target (DARTH-style)",
+   "patience": "patience",
+   "one_shot_cap256": "one-shot, cap 256 (tuned)",
+   "one_shot_chosen": "one-shot at its half-A cap for this target (tuned, tuned_caps)",
+   "one_shot_best": "one_shot_best: R1's strongest one-shot (tuned, tuned/best)",
+   "oracle": "oracle: sees the true recall (a bound, not a rule)"
+  },
+  "method_notes": {
+   "fixed_matched": "Fixed ef is matched to Budget Beam's recall on these same test queries."
+  },
+  "tuned": [
+   "one_shot_cap256",
+   "one_shot_chosen",
+   "one_shot_best"
+  ],
+  "best_tuned_rule": "the strongest tuned one-shot run at this target: one_shot_best where its rule is on the default grid, else one_shot at its half-A cap, else one_shot_cap256",
+  "rivals_error": null,
+  "git_sha": "b7c8f66a",
+  "git_dirty": false,
+  "git_dirty_paths": [],
+  "chip": "Apple M1 Pro",
+  "config_digest": "c74c8a3d2dd8fd6dfa241f962a3da3462ed061263075ceecefc31d3961a0030d",
+  "config": {
+   "name": "msmarco1m_bgebase_vamana",
+   "dataset": {
+    "name": "msmarco1m_bgebase",
+    "source": "bundle"
+   },
+   "graph": {
+    "kind": "vamana",
+    "r": 64,
+    "build_l": 100,
+    "alpha": 1.2
+   },
+   "k": 10,
+   "grid": [
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64,
+    80,
+    96,
+    128,
+    160,
+    192,
+    256,
+    320,
+    384,
+    512,
+    640,
+    768,
+    1024
+   ],
+   "horizons": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "targets": [
+    0.95,
+    0.97
+   ],
+   "curve_targets": [
+    0.9,
+    0.92,
+    0.95,
+    0.97,
+    0.98,
+    0.99
+   ],
+   "policies": [
+    "fixed",
+    "one_shot",
+    "one_shot_staged",
+    "recall_target",
+    "patience",
+    "budget_beam"
+   ],
+   "backend": "auto",
+   "model": {},
+   "cost": "distance",
+   "budget_beam": {},
+   "threads": 0,
+   "timing": {
+    "reps": 5,
+    "max_queries": 2500
+   },
+   "load": {
+    "workers": 7,
+    "levels": [
+     0.5,
+     0.8,
+     0.95,
+     1.2,
+     1.5,
+     1.8
+    ],
+    "seconds": 15,
+    "seeds": 3,
+    "target": 0.97,
+    "load_gain": 0.5
+   },
+   "references": null
+  },
+  "queries_from": "half_b",
+  "n": 2500,
+  "half_sizes": {
+   "train": 20000,
+   "half_a": 2500,
+   "half_b": 2500
+  },
+  "split_check": {
+   "shared_rows": {
+    "train_vs_demo": 0,
+    "half_a_vs_demo": 0
+   },
+   "method": "byte-for-byte float32 rows (blake2b digests, matches confirmed)",
+   "rows": {
+    "train": 20000,
+    "half_a": 2500,
+    "demo": 2500
+   }
+  },
+  "statement": "left: counted replays at half-A knobs, live search on request; right: copied from committed records",
+  "path_encoding": "path from L = `from` to `to`: hits as [[L, hits]] change points (recall = hits / k); ndist and nexp as [value at `from`, then the increase at each next L] (cumulative sum decodes)",
+  "decision_codes": "per checkpoint: 1 = Budget Beam's best score >= its price (continue), 0 = below it (stop), - = the last checkpoint (the policy is not asked)",
+  "recorded_note": "copied from committed records (all 2,500 test queries, not used to train the model or choose its settings; timed on a quiet machine, five passes); NaN is written as null; verdicts apply evaluate.verdict (tie when the interval holds 1, unknown without an interval)",
+  "random": {
+   "seed": 0,
+   "rule": "uniform draws without replacement over all test queries (numpy default_rng(seed).choice), in draw order",
+   "test_indices": [
+    4240,
+    80,
+    2559,
+    3215,
+    1544,
+    865,
+    1342,
+    204,
+    3298,
+    4086,
+    4576,
+    387
+   ]
+  },
+  "units": {
+   "dist": "distance computations",
+   "exp": "node expansions",
+   "recall": "tie-aware recall@k (metrics.py)",
+   "ratio": "Budget Beam's predicted recall gain per extra distance"
+  },
+  "caches": {
+   "bundle": {
+    "path": "msmarco1m_bgebase.npz",
+    "bytes": 3149901904
+   },
+   "bundle_meta": {
+    "path": "msmarco1m_bgebase.json",
+    "bytes": 1624
+   },
+   "graph": {
+    "path": "msmarco1m_bgebase_vamana/graph.npz",
+    "bytes": 256000758
+   },
+   "graph_meta": {
+    "path": "msmarco1m_bgebase_vamana/graph.json",
+    "bytes": 220
+   },
+   "traces_train": {
+    "path": "msmarco1m_bgebase_vamana/traces_train.npz",
+    "bytes": 68401468
+   },
+   "traces_test": {
+    "path": "msmarco1m_bgebase_vamana/traces_test.npz",
+    "bytes": 78601972
+   },
+   "models": {
+    "path": "msmarco1m_bgebase_vamana/models_distance.npz",
+    "bytes": 86147
+   }
+  },
+  "date": "2026-11-26",
+  "picks": [
+   "typical",
+   "hard",
+   "hard_median",
+   "loss",
+   "easy"
+  ],
+  "probe": {
+   "runs": 30,
+   "note": "cumulative time at each checkpoint from the instrumented pass (TimedSearch.run_instrumented_stages: clocks at every checkpoint, never in the timed loop), median of 30 runs per stored query in rotated order, measured once when this export was made: warm caches, this machine, not a quiet run, a little slower than the timed loop; not a recorded result",
+   "units": "microseconds"
+  },
+  "embedding": {
+   "model": "BAAI/bge-base-en-v1.5",
+   "model_short": "bge-base",
+   "dim": 768,
+   "bundle": "msmarco1m_bgebase",
+   "same_rows_as": "msmarco1m",
+   "label": "MS MARCO 1M \u00b7 Vamana \u00b7 bge-base",
+   "results_only": true,
+   "sibling": {
+    "experiment": "msmarco1m_vamana",
+    "bundle": "msmarco1m",
+    "model": "BAAI/bge-small-en-v1.5",
+    "model_short": "bge-small",
+    "dim": 384
+   },
+   "note": "a separate run from bge-small, not paired: compare ratios within one embedding",
+   "graph_kind": "vamana",
+   "references": []
+  },
+  "label": "MS MARCO 1M \u00b7 Vamana \u00b7 bge-base",
+  "embedding_note": "a separate run from bge-small, not paired: compare ratios within one embedding",
+  "results_only": true,
+  "sections": {
+   "authors": {
+    "status": "not run for this embedding",
+    "reason": "the authors' DARTH and LAET (the baselines step) were not run on the bge-base bundle; their code searches HNSW only",
+    "looked_in": [
+     "results/msmarco1m_bgebase_vamana/baselines"
+    ]
+   },
+   "tuned_pareto": {
+    "status": "not run for this embedding",
+    "reason": "the V3 tuned rows (tuned/pareto: grid10 and cap256) were not run on bge-base; its one_shot_cap256 row is read from tuned/caps_timed",
+    "looked_in": [
+     "results/msmarco1m_bgebase_vamana/tuned/pareto"
+    ]
+   },
+   "holdout": {
+    "status": "not run for this embedding",
+    "reason": "the holdout file msmarco1m_fresh was embedded with bge-small only; the bge-base configs name no holdout (DECISIONS 71)",
+    "looked_in": [
+     "results/msmarco1m_bgebase_vamana/holdout"
+    ]
+   },
+   "k": {
+    "status": "not run for this embedding",
+    "reason": "task K (k = 1 and 100) ran on bge-small msmarco1m and GIST1M only",
+    "looked_in": [
+     "results/msmarco1m_bgebase_vamana_k1",
+     "results/msmarco1m_bgebase_vamana_k100"
+    ]
+   },
+   "loaded": {
+    "status": "not run for this embedding",
+    "reason": "the loaded step (searches under load) was not run on bge-base",
+    "looked_in": [
+     "results/msmarco1m_bgebase_vamana/loaded"
+    ]
+   },
+   "realload": {
+    "status": "not run for this embedding",
+    "reason": "the real-load runs (DECISIONS 70) were made on bge-small msmarco1m and GIST1M only",
+    "looked_in": [
+     "results/msmarco1m_bgebase_vamana/realload"
+    ]
+   },
+   "overhead": {
+    "status": "not run for this embedding",
+    "reason": "the overhead step (IMP-O, DECISIONS 65) ran on bge-small msmarco1m and GIST1M only",
+    "looked_in": [
+     "results/msmarco1m_bgebase_vamana/overhead"
+    ]
+   },
+   "ssd": {
+    "status": "not run for this embedding",
+    "reason": "task K1-a (node reads from the SSD, DECISIONS 69) ran on bge-small Vamana only",
+    "looked_in": [
+     "results/msmarco1m_bgebase_vamana_ssd"
+    ]
+   }
+  },
+  "note": "a separate run from bge-small, not paired: compare ratios within one embedding",
+  "fixture": "meta and target 0.95 of msmarco1m_bgebase_vamana.json; queries[] left out (35 stored)"
+ },
+ "targets": {
+  "0.95": {
+   "knobs": {
+    "budget_beam": {
+     "curve": "budget_beam",
+     "status": "run",
+     "facts": {},
+     "knob": 7.520629269592422e-05,
+     "margin": 0.004,
+     "reached": true,
+     "in_range": true,
+     "recall_range_half_a": [
+      0.9142400622367859,
+      0.9953599572181702
+     ]
+    },
+    "one_shot_best": {
+     "curve": "one_shot_best_label_r90_cap64",
+     "status": "run",
+     "facts": {
+      "row": "label_r90",
+      "cap": 64,
+      "grid": "default",
+      "read_status": "read",
+      "choice_record": "results/msmarco1m_bgebase_vamana/tuned/best/choice_0.95_one_shot_best.json",
+      "source_record": "results/msmarco1m_bgebase_vamana/ablate/rival/rival_choice_0.95.json"
+     },
+     "knob": 0.1400000000000028,
+     "margin": 0.003,
+     "reached": true,
+     "in_range": true,
+     "recall_range_half_a": [
+      0.9156000018119812,
+      0.9684399366378784
+     ]
+    },
+    "one_shot_chosen": {
+     "curve": "one_shot_cap64",
+     "status": "run",
+     "facts": {
+      "cap": 64,
+      "choice_record": "results/msmarco1m_bgebase_vamana/tuned/caps/choice_0.95_one_shot.json",
+      "read_status": "read"
+     },
+     "knob": -0.6399999999999979,
+     "margin": 0.004,
+     "reached": true,
+     "in_range": true,
+     "recall_range_half_a": [
+      0.9254399538040161,
+      0.9684399366378784
+     ]
+    },
+    "one_shot_cap256": {
+     "curve": "one_shot_cap256",
+     "status": "run",
+     "facts": {
+      "cap": 256
+     },
+     "knob": -0.9799999999999982,
+     "margin": 0.006,
+     "reached": true,
+     "in_range": true,
+     "recall_range_half_a": [
+      0.925559937953949,
+      0.9879200458526611
+     ]
+    },
+    "one_shot": {
+     "curve": "one_shot",
+     "status": "run",
+     "facts": {},
+     "knob": -1.0199999999999982,
+     "margin": 0.006,
+     "reached": true,
+     "in_range": true,
+     "recall_range_half_a": [
+      0.925559937953949,
+      0.995400071144104
+     ]
+    },
+    "one_shot_staged": {
+     "curve": "one_shot_staged",
+     "status": "run",
+     "facts": {},
+     "knob": -1.1199999999999983,
+     "margin": 0.006,
+     "reached": true,
+     "in_range": true,
+     "recall_range_half_a": [
+      0.9265599846839905,
+      0.9954400658607483
+     ]
+    },
+    "recall_target": {
+     "curve": "recall_target",
+     "status": "run",
+     "facts": {},
+     "knob": 0.8725,
+     "margin": 0.006,
+     "reached": true,
+     "in_range": true,
+     "recall_range_half_a": [
+      0.9232000112533569,
+      0.9954800009727478
+     ]
+    },
+    "patience": {
+     "curve": "patience",
+     "status": "run",
+     "facts": {},
+     "knob": 2.33,
+     "margin": 0.002,
+     "reached": true,
+     "in_range": true,
+     "recall_range_half_a": [
+      0.9299198985099792,
+      0.9954800009727478
+     ]
+    },
+    "fixed": {
+     "curve": "fixed",
+     "status": "run",
+     "facts": {},
+     "knob": 34.0,
+     "margin": 0.0,
+     "reached": true,
+     "in_range": true,
+     "recall_range_half_a": [
+      0.8795199990272522,
+      0.9954800009727478
+     ]
+    }
+   },
+   "price": 7.520629269592422e-05,
+   "oracle": {
+    "price": 0.00026206561493511316,
+    "reached_half_a": true,
+    "priced_in": "ndist"
+   },
+   "best_tuned": "one_shot_best",
+   "aggregates": {
+    "budget_beam": {
+     "recall_mean": 0.9573200345039368,
+     "recall_p1": 0.5,
+     "recall_p5": 0.699999988079071,
+     "recall_p10": 0.800000011920929,
+     "below_80": 0.0504,
+     "below_target": 0.2232,
+     "dist_mean": 1208.4424,
+     "dist_p99": 3338.119999999997,
+     "expansions_mean": 30.0972,
+     "model_calls_mean": 5.3968
+    },
+    "one_shot_best": {
+     "recall_mean": 0.9531599879264832,
+     "recall_p1": 0.5,
+     "recall_p5": 0.699999988079071,
+     "recall_p10": 0.800000011920929,
+     "below_80": 0.058,
+     "below_target": 0.234,
+     "dist_mean": 1210.0008,
+     "dist_p99": 3659.039999999999,
+     "expansions_mean": 29.7004,
+     "model_calls_mean": 1.0
+    },
+    "one_shot_chosen": {
+     "recall_mean": 0.9559200406074524,
+     "recall_p1": 0.5,
+     "recall_p5": 0.7950000166893005,
+     "recall_p10": 0.800000011920929,
+     "below_80": 0.05,
+     "below_target": 0.2336,
+     "dist_mean": 1233.496,
+     "dist_p99": 3737.0299999999993,
+     "expansions_mean": 30.0696,
+     "model_calls_mean": 1.0
+    },
+    "one_shot_cap256": {
+     "recall_mean": 0.9569599628448486,
+     "recall_p1": 0.5,
+     "recall_p5": 0.800000011920929,
+     "recall_p10": 0.8999999761581421,
+     "below_80": 0.0468,
+     "below_target": 0.2364,
+     "dist_mean": 1352.3236,
+     "dist_p99": 9807.219999999994,
+     "expansions_mean": 33.0116,
+     "model_calls_mean": 1.0
+    },
+    "one_shot": {
+     "recall_mean": 0.9564400315284729,
+     "recall_p1": 0.5,
+     "recall_p5": 0.800000011920929,
+     "recall_p10": 0.8899999856948853,
+     "below_80": 0.0476,
+     "below_target": 0.2376,
+     "dist_mean": 1342.596,
+     "dist_p99": 9564.679999999984,
+     "expansions_mean": 32.7472,
+     "model_calls_mean": 1.0
+    },
+    "one_shot_staged": {
+     "recall_mean": 0.9572400450706482,
+     "recall_p1": 0.5,
+     "recall_p5": 0.800000011920929,
+     "recall_p10": 0.8999999761581421,
+     "below_80": 0.0456,
+     "below_target": 0.236,
+     "dist_mean": 1370.6968,
+     "dist_p99": 10206.779999999933,
+     "expansions_mean": 33.5424,
+     "model_calls_mean": 1.0
+    },
+    "recall_target": {
+     "recall_mean": 0.9565200209617615,
+     "recall_p1": 0.5,
+     "recall_p5": 0.800000011920929,
+     "recall_p10": 0.8899999856948853,
+     "below_80": 0.0472,
+     "below_target": 0.2432,
+     "dist_mean": 1373.0776,
+     "dist_p99": 10962.939999999955,
+     "expansions_mean": 33.9188,
+     "model_calls_mean": 2.002
+    },
+    "patience": {
+     "recall_mean": 0.9531599879264832,
+     "recall_p1": 0.4000000059604645,
+     "recall_p5": 0.699999988079071,
+     "recall_p10": 0.800000011920929,
+     "below_80": 0.0612,
+     "below_target": 0.2128,
+     "dist_mean": 1360.6472,
+     "dist_p99": 4636.379999999967,
+     "expansions_mean": 35.4712,
+     "model_calls_mean": 0.0
+    },
+    "fixed": {
+     "recall_mean": 0.953279972076416,
+     "recall_p1": 0.4000000059604645,
+     "recall_p5": 0.699999988079071,
+     "recall_p10": 0.800000011920929,
+     "below_80": 0.0636,
+     "below_target": 0.2016,
+     "dist_mean": 1454.7072,
+     "dist_p99": 2500.1099999999974,
+     "expansions_mean": 39.5812,
+     "model_calls_mean": 0.0
+    },
+    "fixed_matched": {
+     "recall_mean": 0.9574400186538696,
+     "recall_p1": 0.4000000059604645,
+     "recall_p5": 0.699999988079071,
+     "recall_p10": 0.8999999761581421,
+     "below_80": 0.0568,
+     "below_target": 0.19,
+     "dist_mean": 1565.1068,
+     "dist_p99": 2714.219999999995,
+     "expansions_mean": 43.4852,
+     "model_calls_mean": 0.0
+    },
+    "oracle": {
+     "recall_mean": 0.9551199078559875,
+     "recall_p1": 0.5,
+     "recall_p5": 0.699999988079071,
+     "recall_p10": 0.800000011920929,
+     "below_80": 0.0596,
+     "below_target": 0.2188,
+     "dist_mean": 995.9812,
+     "dist_p99": 2592.7399999999825,
+     "expansions_mean": 23.8556,
+     "model_calls_mean": 0.0
+    }
+   },
+   "fixed_matched": {
+    "label": "fixed ef matched to Budget Beam's recall on these queries (sampling only, as pareto places ladder points by the test queries' recall)",
+    "note": "Fixed ef is matched to Budget Beam's recall on these same test queries.",
+    "rule": "the smallest integer list size L (k to the last grid size) whose mean tie-aware recall over the exported queries is at least Budget Beam's mean recall over the same queries, compared as total hits (recall x k)",
+    "list_size": 38,
+    "status": "matched",
+    "budget_beam_in_range": true,
+    "budget_beam_recall_mean": 0.95732,
+    "max_recall_mean": 0.99616,
+    "max_at_list": 1019,
+    "recall_mean": 0.95744,
+    "recall_mean_one_smaller": 0.95624,
+    "aggregates": {
+     "recall_mean": 0.9574400186538696,
+     "recall_p1": 0.4000000059604645,
+     "recall_p5": 0.699999988079071,
+     "recall_p10": 0.8999999761581421,
+     "below_80": 0.0568,
+     "below_target": 0.19,
+     "dist_mean": 1565.1068,
+     "dist_p99": 2714.219999999995,
+     "expansions_mean": 43.4852,
+     "model_calls_mean": 0.0
+    },
+    "dist_ratio_over": {
+     "budget_beam": [
+      1.2951438976321918,
+      1.2761509249772771,
+      1.3151672610634477
+     ],
+     "one_shot_best": [
+      1.2934758390242387,
+      1.2754622090576395,
+      1.3109312772612103
+     ],
+     "one_shot_chosen": [
+      1.2688381640475526,
+      1.2465704518804357,
+      1.2913724564534226
+     ],
+     "one_shot_cap256": [
+      1.157346362956322,
+      1.116904769871121,
+      1.2015700587817824
+     ],
+     "one_shot": [
+      1.1657317614531848,
+      1.124525512891066,
+      1.2100688719599535
+     ],
+     "one_shot_staged": [
+      1.1418329713763102,
+      1.0993205993347803,
+      1.1877265203308556
+     ],
+     "recall_target": [
+      1.1398531299323504,
+      1.0819366206549434,
+      1.200247314820731
+     ],
+     "patience": [
+      1.1502664320332265,
+      1.129625495793766,
+      1.1698680763311844
+     ]
+    },
+    "losses": 532
+   },
+   "picks": {
+    "typical": {
+     "test_index": 3425,
+     "position": 1693,
+     "rule": "median distance saving (matched fixed ef's distances minus Budget Beam's) over all test queries; lower median, ties by test index",
+     "pool": 2500,
+     "budget_beam_ndist": 708,
+     "budget_beam_recall": 1.0,
+     "matched_ndist": 1158,
+     "matched_recall": 1.0,
+     "extra_ndist": -450
+    },
+    "hard": {
+     "test_index": 4333,
+     "position": 2166,
+     "rule": "recall gained: of the queries where Budget Beam stops after matched fixed ef (a larger list size) and reaches higher recall, the median by extra distances (Budget Beam's minus matched fixed ef's); lower median, ties by test index; null if there is none",
+     "pool": 89,
+     "budget_beam_ndist": 2343,
+     "budget_beam_recall": 0.9,
+     "matched_ndist": 1771,
+     "matched_recall": 0.7,
+     "extra_ndist": 572
+    },
+    "hard_median": {
+     "test_index": 2600,
+     "position": 1291,
+     "rule": "median, by extra distances, of the queries where Budget Beam stops at a larger list size than matched fixed ef (whatever its recall); lower median, ties by test index; null if there is none",
+     "pool": 410,
+     "budget_beam_ndist": 2346,
+     "budget_beam_recall": 0.9,
+     "matched_ndist": 2021,
+     "matched_recall": 0.9,
+     "extra_ndist": 325
+    },
+    "loss": {
+     "test_index": 4994,
+     "position": 2496,
+     "rule": "median, by extra distances (Budget Beam's minus matched fixed ef's), of the queries where Budget Beam needs more distances than matched fixed ef or reaches lower recall; lower median, ties by test index; null if there is none",
+     "pool": 532,
+     "budget_beam_ndist": 1769,
+     "budget_beam_recall": 0.8,
+     "matched_ndist": 1521,
+     "matched_recall": 0.8,
+     "extra_ndist": 248
+    },
+    "easy": {
+     "test_index": 4324,
+     "position": 2162,
+     "rule": "smallest Budget Beam distances; ties by test index",
+     "pool": 2500,
+     "budget_beam_ndist": 438,
+     "budget_beam_recall": 1.0,
+     "matched_ndist": 750,
+     "matched_recall": 1.0,
+     "extra_ndist": -312
+    }
+   },
+   "recorded": {
+    "rows": [
+     {
+      "method": "budget_beam",
+      "sources": [
+       {
+        "path": "results/msmarco1m_bgebase_vamana/pareto/0.95_budget_beam.json",
+        "found": true,
+        "kind": "pareto",
+        "n_queries": 2500,
+        "n_passes": 5,
+        "git_sha": "239c81a",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "02ffe2c9",
+        "uncommitted": false
+       }
+      ],
+      "status": "recorded",
+      "copied": {
+       "time_speedup": [
+        1.2388228114990985,
+        1.1822833201303378,
+        1.28913368423393
+       ],
+       "baseline": "fixed",
+       "time_speedup_vs_fixed": [
+        1.2388228114990985,
+        1.1822833201303378,
+        1.28913368423393
+       ],
+       "time_speedup_vs_plain": {
+        "fixed": [
+         1.2388228114990985,
+         1.1822833201303378,
+         1.28913368423393
+        ]
+       },
+       "dist_speedup_vs_fixed": [
+        1.2402815918084975,
+        1.1860523701683277,
+        1.288649978200044
+       ],
+       "exp_speedup_vs_fixed": [
+        1.3631644766052533,
+        1.2838754111662718,
+        1.4320230866031438
+       ],
+       "target_in_range": true,
+       "draws_reaching_target": 1.0,
+       "bracket_ok": true,
+       "bracket_knob_limit": false,
+       "recall_range": [
+        0.917959988117218,
+        0.9961600303649902
+       ],
+       "dist_at_target": 1124.526362927966,
+       "ms_at_target": 0.21203800318686084
+      },
+      "tuned": false,
+      "dist": {
+       "ratio": [
+        1.2402815918084975,
+        1.1860523701683277,
+        1.288649978200044
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "dist_speedup_vs_fixed (counted, over fixed ef)"
+      },
+      "time": {
+       "ratio": [
+        1.2388228114990985,
+        1.1822833201303378,
+        1.28913368423393
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "time_speedup (over the fastest plain search)",
+       "baseline": "fixed"
+      }
+     },
+     {
+      "method": "one_shot",
+      "sources": [
+       {
+        "path": "results/msmarco1m_bgebase_vamana/pareto/0.95_one_shot.json",
+        "found": true,
+        "kind": "pareto",
+        "n_queries": 2500,
+        "n_passes": 5,
+        "git_sha": "239c81a",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "02ffe2c9",
+        "uncommitted": false
+       }
+      ],
+      "status": "recorded",
+      "copied": {
+       "time_speedup": [
+        1.133501730414641,
+        1.079591066968673,
+        1.1796907049810672
+       ],
+       "baseline": "fixed",
+       "time_speedup_vs_fixed": [
+        1.133501730414641,
+        1.079591066968673,
+        1.1796907049810672
+       ],
+       "time_speedup_vs_plain": {
+        "fixed": [
+         1.133501730414641,
+         1.079591066968673,
+         1.1796907049810672
+        ]
+       },
+       "dist_speedup_vs_fixed": [
+        1.1264675949592382,
+        1.0761648366858374,
+        1.1702541955860684
+       ],
+       "exp_speedup_vs_fixed": [
+        1.2560414177407595,
+        1.185763630001836,
+        1.3207327949878453
+       ],
+       "target_in_range": true,
+       "draws_reaching_target": 1.0,
+       "bracket_ok": true,
+       "bracket_knob_limit": false,
+       "recall_range": [
+        0.9268800616264343,
+        0.9959599375724792
+       ],
+       "dist_at_target": 1238.1442250838886,
+       "ms_at_target": 0.23173984494625594
+      },
+      "tuned": false,
+      "dist": {
+       "ratio": [
+        1.1264675949592382,
+        1.0761648366858374,
+        1.1702541955860684
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "dist_speedup_vs_fixed (counted, over fixed ef)"
+      },
+      "time": {
+       "ratio": [
+        1.133501730414641,
+        1.079591066968673,
+        1.1796907049810672
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "time_speedup (over the fastest plain search)",
+       "baseline": "fixed"
+      }
+     },
+     {
+      "method": "one_shot_staged",
+      "sources": [
+       {
+        "path": "results/msmarco1m_bgebase_vamana/pareto/0.95_one_shot_staged.json",
+        "found": true,
+        "kind": "pareto",
+        "n_queries": 2500,
+        "n_passes": 5,
+        "git_sha": "239c81a",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "02ffe2c9",
+        "uncommitted": false
+       }
+      ],
+      "status": "recorded",
+      "copied": {
+       "time_speedup": [
+        1.1256688223781566,
+        1.0711508297417487,
+        1.1710575295739436
+       ],
+       "baseline": "fixed",
+       "time_speedup_vs_fixed": [
+        1.1256688223781566,
+        1.0711508297417487,
+        1.1710575295739436
+       ],
+       "time_speedup_vs_plain": {
+        "fixed": [
+         1.1256688223781566,
+         1.0711508297417487,
+         1.1710575295739436
+        ]
+       },
+       "dist_speedup_vs_fixed": [
+        1.1261500776195876,
+        1.0747036000795411,
+        1.1701821678107809
+       ],
+       "exp_speedup_vs_fixed": [
+        1.2554530037827627,
+        1.1853469800943643,
+        1.3231620217496984
+       ],
+       "target_in_range": true,
+       "draws_reaching_target": 1.0,
+       "bracket_ok": true,
+       "bracket_knob_limit": false,
+       "recall_range": [
+        0.9279999732971191,
+        0.9960400462150574
+       ],
+       "dist_at_target": 1238.4933191063153,
+       "ms_at_target": 0.23335239462140667
+      },
+      "tuned": false,
+      "dist": {
+       "ratio": [
+        1.1261500776195876,
+        1.0747036000795411,
+        1.1701821678107809
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "dist_speedup_vs_fixed (counted, over fixed ef)"
+      },
+      "time": {
+       "ratio": [
+        1.1256688223781566,
+        1.0711508297417487,
+        1.1710575295739436
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "time_speedup (over the fastest plain search)",
+       "baseline": "fixed"
+      }
+     },
+     {
+      "method": "recall_target",
+      "sources": [
+       {
+        "path": "results/msmarco1m_bgebase_vamana/pareto/0.95_recall_target.json",
+        "found": true,
+        "kind": "pareto",
+        "n_queries": 2500,
+        "n_passes": 5,
+        "git_sha": "239c81a",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "02ffe2c9",
+        "uncommitted": false
+       }
+      ],
+      "status": "recorded",
+      "copied": {
+       "time_speedup": [
+        1.1414588364522613,
+        1.0714088492868994,
+        1.202181691922161
+       ],
+       "baseline": "fixed",
+       "time_speedup_vs_fixed": [
+        1.1414588364522613,
+        1.0714088492868994,
+        1.202181691922161
+       ],
+       "time_speedup_vs_plain": {
+        "fixed": [
+         1.1414588364522613,
+         1.0714088492868994,
+         1.202181691922161
+        ]
+       },
+       "dist_speedup_vs_fixed": [
+        1.142915749241774,
+        1.076119446458828,
+        1.1987650888274162
+       ],
+       "exp_speedup_vs_fixed": [
+        1.2699434577513389,
+        1.1809254781304221,
+        1.3507292304354759
+       ],
+       "target_in_range": true,
+       "draws_reaching_target": 1.0,
+       "bracket_ok": true,
+       "bracket_knob_limit": false,
+       "recall_range": [
+        0.9238801002502441,
+        0.9961600303649902
+       ],
+       "dist_at_target": 1220.3256000000001,
+       "ms_at_target": 0.23012438720000003
+      },
+      "tuned": false,
+      "dist": {
+       "ratio": [
+        1.142915749241774,
+        1.076119446458828,
+        1.1987650888274162
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "dist_speedup_vs_fixed (counted, over fixed ef)"
+      },
+      "time": {
+       "ratio": [
+        1.1414588364522613,
+        1.0714088492868994,
+        1.202181691922161
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "time_speedup (over the fastest plain search)",
+       "baseline": "fixed"
+      }
+     },
+     {
+      "method": "patience",
+      "sources": [
+       {
+        "path": "results/msmarco1m_bgebase_vamana/pareto/0.95_patience.json",
+        "found": true,
+        "kind": "pareto",
+        "n_queries": 2500,
+        "n_passes": 5,
+        "git_sha": "239c81a",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "02ffe2c9",
+        "uncommitted": false
+       }
+      ],
+      "status": "recorded",
+      "copied": {
+       "time_speedup": [
+        1.065592280688752,
+        1.0235112479434647,
+        1.1017631177111031
+       ],
+       "baseline": "fixed",
+       "time_speedup_vs_fixed": [
+        1.065592280688752,
+        1.0235112479434647,
+        1.1017631177111031
+       ],
+       "time_speedup_vs_plain": {
+        "fixed": [
+         1.065592280688752,
+         1.0235112479434647,
+         1.1017631177111031
+        ]
+       },
+       "dist_speedup_vs_fixed": [
+        1.0760728285110088,
+        1.036762075979214,
+        1.1101254836894183
+       ],
+       "exp_speedup_vs_fixed": [
+        1.121619421982488,
+        1.0720397002604782,
+        1.1674096929874715
+       ],
+       "target_in_range": true,
+       "draws_reaching_target": 1.0,
+       "bracket_ok": true,
+       "bracket_knob_limit": false,
+       "recall_range": [
+        0.9341199398040771,
+        0.9961600303649902
+       ],
+       "dist_at_target": 1296.1291378138806,
+       "ms_at_target": 0.24650846295810117
+      },
+      "tuned": false,
+      "dist": {
+       "ratio": [
+        1.0760728285110088,
+        1.036762075979214,
+        1.1101254836894183
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "dist_speedup_vs_fixed (counted, over fixed ef)"
+      },
+      "time": {
+       "ratio": [
+        1.065592280688752,
+        1.0235112479434647,
+        1.1017631177111031
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "time_speedup (over the fastest plain search)",
+       "baseline": "fixed"
+      }
+     },
+     {
+      "method": "fixed",
+      "sources": [
+       {
+        "path": "results/msmarco1m_bgebase_vamana/pareto/0.95_fixed.json",
+        "found": true,
+        "kind": "pareto",
+        "n_queries": 2500,
+        "n_passes": 5,
+        "git_sha": "239c81a",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "02ffe2c9",
+        "uncommitted": false
+       }
+      ],
+      "status": "recorded",
+      "copied": {
+       "time_speedup": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "baseline": "fixed",
+       "time_speedup_vs_fixed": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "time_speedup_vs_plain": {
+        "fixed": [
+         1.0,
+         1.0,
+         1.0
+        ]
+       },
+       "dist_speedup_vs_fixed": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "exp_speedup_vs_fixed": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "target_in_range": true,
+       "draws_reaching_target": 1.0,
+       "bracket_ok": true,
+       "bracket_knob_limit": false,
+       "recall_range": [
+        0.8777599334716797,
+        0.9961600303649902
+       ],
+       "dist_at_target": 1394.7293474429177,
+       "ms_at_target": 0.2626775152526017
+      },
+      "tuned": false,
+      "dist": {
+       "ratio": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "verdict": "tie",
+       "in_range": true,
+       "field": "dist_speedup_vs_fixed (counted, over fixed ef)"
+      },
+      "time": {
+       "ratio": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "verdict": "tie",
+       "in_range": true,
+       "field": "time_speedup (over the fastest plain search)",
+       "baseline": "fixed"
+      }
+     },
+     {
+      "method": "oracle",
+      "sources": [
+       {
+        "path": "results/msmarco1m_bgebase_vamana/pareto/0.95_oracle.json",
+        "found": true,
+        "kind": "pareto",
+        "n_queries": 2500,
+        "n_passes": 5,
+        "git_sha": "239c81a",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "02ffe2c9",
+        "uncommitted": false
+       }
+      ],
+      "status": "recorded",
+      "copied": {
+       "dist_speedup_vs_fixed": [
+        1.4250551017977628,
+        1.329519999816052,
+        1.5030828243813263
+       ],
+       "exp_speedup_vs_fixed": [
+        1.6049039824699833,
+        1.4653702679900977,
+        1.7217720083871886
+       ],
+       "target_in_range": true,
+       "draws_reaching_target": 1.0,
+       "bracket_ok": true,
+       "bracket_knob_limit": false,
+       "recall_range": [
+        0.917959988117218,
+        0.9961600303649902
+       ],
+       "dist_at_target": 978.7195917430927
+      },
+      "tuned": false,
+      "dist": {
+       "ratio": [
+        1.4250551017977628,
+        1.329519999816052,
+        1.5030828243813263
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "dist_speedup_vs_fixed (counted, over fixed ef)"
+      },
+      "time": null,
+      "time_status": "distances only: a bound, not timed"
+     },
+     {
+      "method": "one_shot_cap256",
+      "sources": [
+       {
+        "path": "results/msmarco1m_bgebase_vamana/tuned/caps_timed/0.95_one_shot_cap256.json",
+        "found": true,
+        "kind": "tuned_caps_timed",
+        "n_queries": 2500,
+        "n_passes": 5,
+        "git_sha": "1fbdc008",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "d7382da2",
+        "uncommitted": false
+       }
+      ],
+      "status": "recorded",
+      "copied": {
+       "time_speedup": [
+        1.131888547740567,
+        1.0801204430193192,
+        1.1803890470361587
+       ],
+       "baseline": "fixed",
+       "time_speedup_vs_fixed": [
+        1.131888547740567,
+        1.0801204430193192,
+        1.1803890470361587
+       ],
+       "time_speedup_vs_plain": {
+        "fixed": [
+         1.131888547740567,
+         1.0801204430193192,
+         1.1803890470361587
+        ]
+       },
+       "dist_speedup_vs_fixed": [
+        1.1266980042794896,
+        1.076515157347417,
+        1.1702652224334107
+       ],
+       "exp_speedup_vs_fixed": [
+        1.2564957466850055,
+        1.185933335164918,
+        1.3209817707023466
+       ],
+       "target_in_range": true,
+       "draws_reaching_target": 1.0,
+       "bracket_ok": true,
+       "bracket_knob_limit": false,
+       "recall_range": [
+        0.9268800616264343,
+        0.9895599484443665
+       ],
+       "dist_at_target": 1237.8910250531871,
+       "ms_at_target": 0.23169634215931695,
+       "label": "tuned",
+       "tuned": true,
+       "change": "cap256",
+       "max_list": 256
+      },
+      "tuned": true,
+      "dist": {
+       "ratio": [
+        1.1266980042794896,
+        1.076515157347417,
+        1.1702652224334107
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "dist_speedup_vs_fixed (counted, over fixed ef)"
+      },
+      "time": {
+       "ratio": [
+        1.131888547740567,
+        1.0801204430193192,
+        1.1803890470361587
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "time_speedup (over the fastest plain search)",
+       "baseline": "fixed"
+      }
+     },
+     {
+      "method": "one_shot_chosen",
+      "sources": [
+       {
+        "path": "results/msmarco1m_bgebase_vamana/tuned/caps/choice_0.95_one_shot.json",
+        "found": true,
+        "kind": "tuned_caps",
+        "n_queries": 2500,
+        "git_sha": "03a114b4",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "c11359d9",
+        "uncommitted": false
+       },
+       {
+        "path": "results/msmarco1m_bgebase_vamana/tuned/caps_timed/v1_vs_one_shot_chosen_0.95_seconds.json",
+        "found": true,
+        "kind": "tuned_caps_timed_chosen",
+        "n_queries": 2500,
+        "git_sha": "1fbdc008",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "d7382da2",
+        "uncommitted": false
+       },
+       {
+        "path": "results/msmarco1m_bgebase_vamana/tuned/caps_timed/0.95_one_shot_cap64.json",
+        "found": true,
+        "kind": "tuned_caps_timed",
+        "n_queries": 2500,
+        "n_passes": 5,
+        "git_sha": "1fbdc008",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "d7382da2",
+        "uncommitted": false
+       }
+      ],
+      "status": "recorded",
+      "copied": {
+       "time_speedup": [
+        1.2141186474445336,
+        1.1518511573479595,
+        1.2630893685403726
+       ],
+       "baseline": "fixed",
+       "time_speedup_vs_fixed": [
+        1.2141186474445336,
+        1.1518511573479595,
+        1.2630893685403726
+       ],
+       "time_speedup_vs_plain": {
+        "fixed": [
+         1.2141186474445336,
+         1.1518511573479595,
+         1.2630893685403726
+        ]
+       },
+       "dist_speedup_vs_fixed": [
+        1.2055217451277247,
+        1.1453800105754344,
+        1.2508403564619008
+       ],
+       "exp_speedup_vs_fixed": [
+        1.3467505833946094,
+        1.2581293136245788,
+        1.4131913489440997
+       ],
+       "target_in_range": true,
+       "draws_reaching_target": 1.0,
+       "bracket_ok": true,
+       "bracket_knob_limit": false,
+       "recall_range": [
+        0.9268800616264343,
+        0.9715599417686462
+       ],
+       "dist_at_target": 1156.9508000000005,
+       "ms_at_target": 0.21600396040000014,
+       "label": "tuned",
+       "tuned": true,
+       "change": "cap64",
+       "max_list": 64
+      },
+      "tuned": true,
+      "dist": {
+       "ratio": [
+        1.2055217451277247,
+        1.1453800105754344,
+        1.2508403564619008
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "dist_speedup_vs_fixed (counted, over fixed ef)"
+      },
+      "time": {
+       "ratio": [
+        1.2141186474445336,
+        1.1518511573479595,
+        1.2630893685403726
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "time_speedup (over the fastest plain search)",
+       "baseline": "fixed"
+      },
+      "chosen_cap": 64,
+      "timed_row": "one_shot_cap64"
+     },
+     {
+      "method": "one_shot_best",
+      "sources": [
+       {
+        "path": "results/msmarco1m_bgebase_vamana/tuned/best/choice_0.95_one_shot_best.json",
+        "found": true,
+        "kind": "tuned_best",
+        "n_queries": 2500,
+        "git_sha": "3dfc4000",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "b5020c1f",
+        "uncommitted": false
+       },
+       {
+        "path": "results/msmarco1m_bgebase_vamana/tuned/caps_timed/v1_vs_one_shot_best_0.95_seconds.json",
+        "found": true,
+        "kind": "tuned_caps_timed_best",
+        "n_queries": 2500,
+        "git_sha": "1fbdc008",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "d7382da2",
+        "uncommitted": false
+       },
+       {
+        "path": "results/msmarco1m_bgebase_vamana/tuned/caps_timed/0.95_one_shot_best_label_r90_cap64.json",
+        "found": true,
+        "kind": "tuned_caps_timed",
+        "n_queries": 2500,
+        "n_passes": 5,
+        "git_sha": "1fbdc008",
+        "git_dirty": false,
+        "chip": "Apple M1 Pro",
+        "date": "2026-11-25",
+        "committed_in": "d7382da2",
+        "uncommitted": false
+       }
+      ],
+      "status": "recorded",
+      "copied": {
+       "time_speedup": [
+        1.1989704915495762,
+        1.1484314887514566,
+        1.2397159055740645
+       ],
+       "baseline": "fixed",
+       "time_speedup_vs_fixed": [
+        1.1989704915495762,
+        1.1484314887514566,
+        1.2397159055740645
+       ],
+       "time_speedup_vs_plain": {
+        "fixed": [
+         1.1989704915495762,
+         1.1484314887514566,
+         1.2397159055740645
+        ]
+       },
+       "dist_speedup_vs_fixed": [
+        1.196999086652739,
+        1.146502496298218,
+        1.2334951718455307
+       ],
+       "exp_speedup_vs_fixed": [
+        1.326242733425465,
+        1.2548768191037667,
+        1.3793302976359527
+       ],
+       "target_in_range": true,
+       "draws_reaching_target": 1.0,
+       "bracket_ok": true,
+       "bracket_knob_limit": false,
+       "recall_range": [
+        0.9193199276924133,
+        0.9715599417686462
+       ],
+       "dist_at_target": 1165.1883138383232,
+       "ms_at_target": 0.21873301977980064,
+       "label": "tuned",
+       "tuned": true,
+       "change": "label_r90_cap64",
+       "max_list": 64
+      },
+      "tuned": true,
+      "dist": {
+       "ratio": [
+        1.196999086652739,
+        1.146502496298218,
+        1.2334951718455307
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "dist_speedup_vs_fixed (counted, over fixed ef)"
+      },
+      "time": {
+       "ratio": [
+        1.1989704915495762,
+        1.1484314887514566,
+        1.2397159055740645
+       ],
+       "verdict": "win",
+       "in_range": true,
+       "field": "time_speedup (over the fastest plain search)",
+       "baseline": "fixed"
+      },
+      "best_row": "label_r90",
+      "best_cap": 64,
+      "best_grid": "default",
+      "timed_row": "one_shot_best_label_r90_cap64"
+     }
+    ],
+    "authors": {
+     "status": "not run for this embedding",
+     "reason": "the authors' DARTH and LAET (the baselines step) were not run on the bge-base bundle; their code searches HNSW only",
+     "looked_in": [
+      "results/msmarco1m_bgebase_vamana/baselines"
+     ],
+     "rows": []
+    },
+    "note": "copied from committed records (all 2,500 test queries, not used to train the model or choose its settings; timed on a quiet machine, five passes); NaN is written as null; verdicts apply evaluate.verdict (tie when the interval holds 1, unknown without an interval)",
+    "vs_rule": {
+     "what": "Budget Beam over the best other rule at this target, paired, in time: copied from pareto/vs_rule_<t>_seconds.json (rival's time / Budget Beam's; above 1 Budget Beam is faster); the verdict is the record's",
+     "source": {
+      "path": "results/msmarco1m_bgebase_vamana/pareto/vs_rule_0.95_seconds.json",
+      "found": true,
+      "kind": "pareto_vs_rule",
+      "n_queries": 2500,
+      "git_sha": "239c81a",
+      "git_dirty": false,
+      "chip": "Apple M1 Pro",
+      "date": "2026-11-25",
+      "committed_in": "02ffe2c9",
+      "uncommitted": false
+     },
+     "rival": "recall_target",
+     "ratio": [
+      1.0852978416194592,
+      1.0464916692446964,
+      1.1434795087179894
+     ],
+     "verdict": "win",
+     "status": "recorded"
+    },
+    "sections": {
+     "authors": {
+      "status": "not run for this embedding",
+      "reason": "the authors' DARTH and LAET (the baselines step) were not run on the bge-base bundle; their code searches HNSW only",
+      "looked_in": [
+       "results/msmarco1m_bgebase_vamana/baselines"
+      ]
+     },
+     "tuned_pareto": {
+      "status": "not run for this embedding",
+      "reason": "the V3 tuned rows (tuned/pareto: grid10 and cap256) were not run on bge-base; its one_shot_cap256 row is read from tuned/caps_timed",
+      "looked_in": [
+       "results/msmarco1m_bgebase_vamana/tuned/pareto"
+      ]
+     },
+     "holdout": {
+      "status": "not run for this embedding",
+      "reason": "the holdout file msmarco1m_fresh was embedded with bge-small only; the bge-base configs name no holdout (DECISIONS 71)",
+      "looked_in": [
+       "results/msmarco1m_bgebase_vamana/holdout"
+      ]
+     },
+     "k": {
+      "status": "not run for this embedding",
+      "reason": "task K (k = 1 and 100) ran on bge-small msmarco1m and GIST1M only",
+      "looked_in": [
+       "results/msmarco1m_bgebase_vamana_k1",
+       "results/msmarco1m_bgebase_vamana_k100"
+      ]
+     },
+     "loaded": {
+      "status": "not run for this embedding",
+      "reason": "the loaded step (searches under load) was not run on bge-base",
+      "looked_in": [
+       "results/msmarco1m_bgebase_vamana/loaded"
+      ]
+     },
+     "realload": {
+      "status": "not run for this embedding",
+      "reason": "the real-load runs (DECISIONS 70) were made on bge-small msmarco1m and GIST1M only",
+      "looked_in": [
+       "results/msmarco1m_bgebase_vamana/realload"
+      ]
+     },
+     "overhead": {
+      "status": "not run for this embedding",
+      "reason": "the overhead step (IMP-O, DECISIONS 65) ran on bge-small msmarco1m and GIST1M only",
+      "looked_in": [
+       "results/msmarco1m_bgebase_vamana/overhead"
+      ]
+     },
+     "ssd": {
+      "status": "not run for this embedding",
+      "reason": "task K1-a (node reads from the SSD, DECISIONS 69) ran on bge-small Vamana only",
+      "looked_in": [
+       "results/msmarco1m_bgebase_vamana_ssd"
+      ]
+     }
+    },
+    "embedding_note": "a separate run from bge-small, not paired: compare ratios within one embedding"
+   }
+  }
+ }
+}
