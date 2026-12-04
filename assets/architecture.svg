@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="title desc">
+  <title id="title">Adaptive vector search architecture</title>
+  <desc id="desc">Offline training produces a model and a threshold. Live search evaluates the model at each checkpoint, then either continues from the saved frontier or returns the nearest neighbors.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#354b62"/></marker>
+    <marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#006d73"/></marker>
+  </defs>
+  <rect width="960" height="500" fill="#fbfcfe" rx="12"/>
+  <g fill="white" stroke="#354b62" stroke-width="1.7">
+    <rect x="34" y="65" width="310" height="64" rx="6"/>
+    <rect x="34" y="172" width="310" height="64" rx="6"/>
+    <rect x="34" y="279" width="310" height="64" rx="6"/>
+    <rect x="34" y="403" width="310" height="64" rx="6"/>
+    <rect x="464" y="65" width="344" height="64" rx="6"/>
+    <rect x="464" y="172" width="344" height="64" rx="6"/>
+    <rect x="464" y="279" width="344" height="64" rx="6" fill="#e3f4f3" stroke="#006d73"/>
+    <rect x="464" y="403" width="344" height="64" rx="6"/>
+  </g>
+  <g stroke="#354b62" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M189 129V170"/><path d="M189 236V277"/><path d="M189 343V401"/>
+    <path d="M636 129V170"/><path d="M636 236V277"/><path d="M636 343V401"/>
+  </g>
+  <g stroke="#006d73" stroke-width="2.3" fill="none" marker-end="url(#blue)">
+    <path d="M344 311H462"/><path d="M344 435H416V331H462"/>
+    <path d="M808 311H894V204H810"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#172e44" font-size="18" font-weight="bold">
+    <g fill="#006d73" letter-spacing="1.8" font-size="15">
+      <text x="189" y="39">OFFLINE  /  PYTHON</text><text x="636" y="39">QUERY TIME  /  C++</text>
+    </g>
+    <text x="189" y="91">Training queries</text><text x="189" y="198">Record search traces</text>
+    <text x="189" y="305">Fit gradient-boosted trees</text><text x="189" y="429">Calibrate the threshold</text>
+    <text x="636" y="91">Query vector + graph index</text><text x="636" y="198">Search to the next checkpoint</text>
+    <text x="636" y="305">Continue searching?</text><text x="636" y="429">Return the top k</text>
+    <g font-weight="normal" font-size="16" fill="#405470">
+      <text x="189" y="114">Vectors and exact neighbors</text><text x="189" y="221">Recall and work at each checkpoint</text>
+      <text x="189" y="328">Predict the gain from more search</text><text x="189" y="452">Use a separate set of queries</text>
+      <text x="636" y="114">HNSW, NSG or Vamana</text><text x="636" y="221">Update the frontier and 21 features</text>
+      <text x="636" y="328">Predicted gain per unit of work ≥ λ</text><text x="636" y="452">Rank the closest candidates</text>
+    </g>
+    <g font-size="15" fill="#006d73"><text x="401" y="300">Model</text><text x="378" y="425">λ</text>
+      <text x="851" y="251">Yes</text><text x="851" y="271">Resume</text></g>
+    <text x="703" y="378" font-size="15">No or at limit</text>
+  </g>
+</svg>
